@@ -1154,6 +1154,11 @@ local_mem_size 0
         assert_eq!(rsrc[1], 0x0123 | (1u32 << 30));
         assert_eq!(rsrc[2], 512 * 1024 * 1024);
         assert_eq!(rsrc[3], 0x00EA_4FAC);
+        // Word 3 values from ROCr `FillBufRsrcWord3_Gfx10` / `_Gfx11` / `_Gfx12`.
+        let word3 = |isa| kfd::build_scratch_resource_descriptor(isa, 0, 0)[3];
+        assert_eq!(word3(IsaTarget::Gfx1030), 0x2181_4FAC);
+        assert_eq!(word3(IsaTarget::Gfx1100), 0x2081_4FAC);
+        assert_eq!(word3(IsaTarget::Gfx1201), 0x2081_4FAC);
         assert_eq!(
             core::mem::size_of::<kfd::KfdIoctlSetScratchBackingVaArgs>(),
             16
