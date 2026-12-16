@@ -1137,12 +1137,12 @@ local_mem_size 0
         // On GFX942 (1024B unit): wavesize = 2048 (`0x800`), waves = 32 -> `(0x800 << 12) | 32`
         let per_wave = 32_768 * 64;
         assert_eq!(
-            kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx942, 32, per_wave),
+            kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx942, 32, 1, per_wave),
             (2048 << 12) | 32
         );
         // On GFX1100 (256B unit): wavesize = 8192 (`0x2000`), waves = 32 -> `(0x2000 << 12) | 32`
         assert_eq!(
-            kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx1100, 32, per_wave),
+            kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx1100, 32, 1, per_wave),
             (8192 << 12) | 32
         );
         let rsrc = kfd::build_scratch_resource_descriptor(

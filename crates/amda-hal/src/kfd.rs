@@ -407,9 +407,13 @@ pub const fn build_kfd_sdma_create_queue_args(
 /// - `WAVES` in bits `[11:0]`
 /// - `WAVESIZE` in bits `[24:12]` on GFX9/GFX10 (`1024`-byte Wave64 granularity) or
 ///   bits `[27:12]` on GFX11/GFX12 (`256`-byte granularity).
+///
+/// On GFX11/GFX12, `WAVES` counts waves per shader engine, so `waves_per_xcc` is divided by
+/// `num_shader_engines` (ROCr `FillComputeTmpRingSize_Gfx11` / `_Gfx12_Gfx13`).
 pub const fn compute_amd_queue_tmpring_size(
     isa: IsaTarget,
     waves_per_xcc: u32,
+    num_shader_engines: u32,
     per_wave64_bytes: usize,
 ) -> u32 {
     let unit = match isa {
@@ -428,6 +432,16 @@ pub const fn compute_amd_queue_tmpring_size(
         | IsaTarget::Gfx1201 => 256usize,
     };
     let wavesize = per_wave64_bytes.div_ceil(unit) as u32;
+    let waves_per_xcc = if unit == 256 {
+        let ses = if num_shader_engines == 0 {
+            1
+        } else {
+            num_shader_engines
+        };
+        waves_per_xcc / ses
+    } else {
+        waves_per_xcc
+    };
     let waves = if waves_per_xcc > 0xFFF {
         0xFFF
     } else {
@@ -1614,6 +1628,7 @@ pub mod linux {
         vram_bytes: u64,
         is_apu: bool,
         num_xcc: usize,
+        num_shader_engines: u32,
         q_sizes: KfdQueueBufferSizes,
         per_xcc_cwsr_size: u32,
         lds_base: u64,
@@ -1904,6 +1919,8 @@ pub mod linux {
                     vram_bytes: devices[idx].vram_bytes,
                     is_apu: devices[idx].features.unified_memory,
                     num_xcc: (props.num_xcc as usize).max(1),
+                    num_shader_engines: (props.array_count / props.simd_arrays_per_engine.max(1))
+                        .max(1),
                     q_sizes,
                     per_xcc_cwsr_size,
                     lds_base: 0,
@@ -3995,6 +4012,7 @@ pub mod linux {
             let tmpring_size = compute_amd_queue_tmpring_size(
                 rt.isa,
                 scratch.waves_per_xcc as u32,
+                rt.num_shader_engines,
                 per_wave64_bytes,
             );
             let scratch_rsrc =
