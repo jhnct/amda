@@ -1145,6 +1145,11 @@ local_mem_size 0
             kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx1100, 32, 1, per_wave),
             (8192 << 12) | 32
         );
+        // GFX11+ `WAVES` is per shader engine: 32 waves / 4 SEs (R9700) -> 8
+        assert_eq!(
+            kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx1201, 32, 4, per_wave),
+            (8192 << 12) | 8
+        );
         let rsrc = kfd::build_scratch_resource_descriptor(
             IsaTarget::Gfx942,
             0x0000_0123_4567_0000,
