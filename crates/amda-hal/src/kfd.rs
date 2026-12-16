@@ -3941,7 +3941,7 @@ pub mod linux {
                 device,
                 q_sizes.ctx_save_restore_bytes,
                 PAGE_SIZE,
-                false,
+                true,
                 true,
             ) {
                 Ok(a) => a,
