@@ -68,11 +68,11 @@ pub const KFD_IOC_EVENT_SIGNAL: u32 = 0;
 pub const KFD_SIGNAL_EVENT_LIMIT: usize = 4096;
 
 // HSA user-mode `amd_queue_t` (192B) layout & profiling flag
-pub const AMD_QUEUE_WRITE_DISPATCH_ID_OFFSET: usize = 64;
-pub const AMD_QUEUE_GROUP_APERTURE_BASE_HI_OFFSET: usize = 72;
-pub const AMD_QUEUE_PRIVATE_APERTURE_BASE_HI_OFFSET: usize = 76;
-pub const AMD_QUEUE_MAX_CU_ID_OFFSET: usize = 80;
-pub const AMD_QUEUE_MAX_WAVE_ID_OFFSET: usize = 84;
+pub const AMD_QUEUE_WRITE_DISPATCH_ID_OFFSET: usize = 56;
+pub const AMD_QUEUE_GROUP_APERTURE_BASE_HI_OFFSET: usize = 64;
+pub const AMD_QUEUE_PRIVATE_APERTURE_BASE_HI_OFFSET: usize = 68;
+pub const AMD_QUEUE_MAX_CU_ID_OFFSET: usize = 72;
+pub const AMD_QUEUE_MAX_WAVE_ID_OFFSET: usize = 76;
 pub const AMD_QUEUE_READ_DISPATCH_ID_OFFSET: usize = 128;
 pub const AMD_QUEUE_READ_DISPATCH_ID_FIELD_BASE_OFFSET: usize = 136;
 pub const AMD_QUEUE_COMPUTE_TMPRING_SIZE_OFFSET: usize = 140;

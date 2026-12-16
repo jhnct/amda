@@ -543,7 +543,7 @@ size_in_bytes 65536
         let aql_flags = base_flags | kfd::KFD_IOC_ALLOC_MEM_FLAGS_AQL_QUEUE_MEM;
         assert_eq!(compute_kfd_ioc_alloc_size(4096, 8192, aql_flags), 8192);
         assert_eq!(KFD_DOORBELL_PROCESS_SLICE, 8192);
-        assert_eq!(AMD_QUEUE_WRITE_DISPATCH_ID_OFFSET, 64);
+        assert_eq!(AMD_QUEUE_WRITE_DISPATCH_ID_OFFSET, 56);
         assert_eq!(AMD_QUEUE_READ_DISPATCH_ID_OFFSET, 128);
         assert_eq!(AMD_QUEUE_PROPERTIES_OFFSET, 180);
         assert_eq!(AMD_QUEUE_PROPERTIES_IS_PTR64, 1 << 1);
