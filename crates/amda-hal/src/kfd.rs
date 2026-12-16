@@ -437,9 +437,13 @@ pub const fn compute_amd_queue_tmpring_size(
 }
 
 /// Builds the 4-dword `SQ_BUF_RSRC` descriptor (`amd_queue_t.scratch_resource_descriptor`)
-/// for pre-gfx940 wavefront-swizzled private scratch (`SWIZZLE_ENABLE = 1`, `ADD_TID_ENABLE = 1`,
-/// `INDEX_STRIDE = 64`, `ELEMENT_SIZE = 4B`).
+/// for wavefront-swizzled private scratch (`SWIZZLE_ENABLE = 1`, `ADD_TID_ENABLE = 1`).
+/// Word 3 follows the per-generation layout of ROCr `InitScratchSRD`:
+/// - GFX9: `DATA_FORMAT = 32`, `NUM_FORMAT = UINT`, `ELEMENT_SIZE = 4B`, `INDEX_STRIDE = 64`.
+/// - GFX10/GFX11/GFX12: `FORMAT = BUF_FORMAT_32_UINT`, `INDEX_STRIDE = 0` (the CP fills it),
+///   `OOB_SELECT = 2` (no bounds check in swizzle mode); GFX10 also sets `RESOURCE_LEVEL = 1`.
 pub const fn build_scratch_resource_descriptor(
+    isa: IsaTarget,
     scratch_gpu_va: u64,
     scratch_bytes: usize,
 ) -> [u32; 4] {
@@ -452,7 +456,20 @@ pub const fn build_scratch_resource_descriptor(
         scratch_gpu_va as u32,
         (((scratch_gpu_va >> 32) as u32) & 0xFFFF) | (1u32 << 30),
         num_records,
-        0x00EA_4FAC,
+        match isa {
+            IsaTarget::Gfx908 | IsaTarget::Gfx90a | IsaTarget::Gfx942 | IsaTarget::Gfx950 => {
+                0x00EA_4FAC
+            }
+            IsaTarget::Gfx1030 => 0x2181_4FAC,
+            IsaTarget::Gfx1100
+            | IsaTarget::Gfx1101
+            | IsaTarget::Gfx1102
+            | IsaTarget::Gfx1103
+            | IsaTarget::Gfx1150
+            | IsaTarget::Gfx1151
+            | IsaTarget::Gfx1200
+            | IsaTarget::Gfx1201 => 0x2081_4FAC,
+        },
     ]
 }
 
@@ -3980,7 +3997,8 @@ pub mod linux {
                 scratch.waves_per_xcc as u32,
                 per_wave64_bytes,
             );
-            let scratch_rsrc = build_scratch_resource_descriptor(scratch.gpu_va, scratch.bytes);
+            let scratch_rsrc =
+                build_scratch_resource_descriptor(rt.isa, scratch.gpu_va, scratch.bytes);
 
             unsafe {
                 core::ptr::write_bytes(ring_alloc.host_addr as *mut u8, 0, ring_bytes);

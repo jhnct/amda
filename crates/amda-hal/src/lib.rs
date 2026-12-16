@@ -1145,7 +1145,11 @@ local_mem_size 0
             kfd::compute_amd_queue_tmpring_size(IsaTarget::Gfx1100, 32, per_wave),
             (8192 << 12) | 32
         );
-        let rsrc = kfd::build_scratch_resource_descriptor(0x0000_0123_4567_0000, 512 * 1024 * 1024);
+        let rsrc = kfd::build_scratch_resource_descriptor(
+            IsaTarget::Gfx942,
+            0x0000_0123_4567_0000,
+            512 * 1024 * 1024,
+        );
         assert_eq!(rsrc[0], 0x4567_0000);
         assert_eq!(rsrc[1], 0x0123 | (1u32 << 30));
         assert_eq!(rsrc[2], 512 * 1024 * 1024);
